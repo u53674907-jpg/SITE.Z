@@ -58,7 +58,7 @@ dl{margin:0}
 .layerbox label{display:flex;gap:6px;align-items:center}
 .layerbox select{font:inherit;padding:2px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
 body.mode3d #map3d{position:fixed;top:40px;left:0;width:calc(100vw - 470px);height:calc(100vh - 40px);z-index:1000;border-radius:0;min-height:0}
-#drawBoundary,#drawLine{display:none}
+#drawBoundary{display:none}
 .sec-tabs{display:flex;gap:4px;margin:8px 34px 6px 0;flex-wrap:wrap}
 .sec-tab{background:transparent;color:var(--ink);border:1px solid var(--line);padding:5px 12px;font-size:.8rem;font-weight:600;border-radius:4px}
 .sec-tab.on{background:var(--accent);color:var(--paper);border-color:var(--accent)}

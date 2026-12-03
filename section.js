@@ -7,21 +7,6 @@ function metersXY(lat, lng, refLat, refLng) {
 }
 
 
-function handleLineClick(latlng) {
-  linePts.push(latlng);
-  if (linePts.length === 1) {
-    setStatus('Click a second point to finish the line.');
-    return;
-  }
-  const [A, B] = linePts;
-  if (lineLayer) map.removeLayer(lineLayer);
-  lineLayer = L.polyline([A, B], { color: '#E8590C', weight: 3, dashArray: '6 4' }).addTo(map);
-  lineMode = false;
-  linePts = [];
-  $('#drawLine').textContent = 'Draw section line';
-  buildSection(A, B);
-}
-
 
 async function sampleElevationAlong(A, B, n) {
   const lats = [], lngs = [];

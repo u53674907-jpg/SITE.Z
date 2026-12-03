@@ -5,20 +5,10 @@ function shadeColor(t) { return RAMPS[shadeRamp](t); }
 
 function cancelModes() {
   if (boundaryMode) $('#drawBoundary').click();
-  if (lineMode) $('#drawLine').click();
-  shapeMode = null; shapePts = [];
-}
-
-function handleShapeClick(ll) {
-  shapePts.push(ll);
-  if (shapePts.length < 2) { setStatus('Click the second point.'); return; }
-  const [a, b] = shapePts;
-  const style = { color: '#E8590C', weight: 2, fillOpacity: .1 };
-  const s = shapeMode === 'rect' ? L.rectangle([a, b], style)
-    : shapeMode === 'circle' ? L.circle(a, { ...style, radius: map.distance(a, b) })
-    : L.polyline([a, b], style);
-  s.addTo(drawnShapes); shapes.push(s); shapeRedo = []; shapePts = [];
-  setStatus('Shape placed. Click again for another, or press Select to stop.');
+  if (map.pm) map.pm.disableDraw();
+  activeShape = null; editOn = false; moveOn = false; applyEdit();
+  secMode = false; secPts = [];
+  if (secPreview) { map.removeLayer(secPreview); secPreview = null; }
 }
 
 function redrawBoundary() {
@@ -30,9 +20,9 @@ function redrawBoundary() {
 function noLib() { setStatus('The drawing library did not load. Check your connection and reload.'); }
 
 function setActive() {
-  el('tSelect').classList.toggle('on', !boundaryMode && !lineMode && !activeShape && !editOn && !moveOn);
+  el('tSelect').classList.toggle('on', !boundaryMode && !secMode && !activeShape && !editOn && !moveOn);
   el('tBoundary').classList.toggle('on', boundaryMode);
-  el('tSection').classList.toggle('on', lineMode);
+  el('tSection').classList.toggle('on', secMode);
   ['Rect', 'Circle', 'Line'].forEach(n => el('t' + n).classList.toggle('on', activeShape === n));
   el('tEdit').classList.toggle('on', editOn);
   el('tMove').classList.toggle('on', moveOn);
@@ -53,14 +43,13 @@ function applyEdit() {
 function record(op) { hist.push(op); fut.length = 0; }
 
 function undo() {
+  if (secMode && secPts.length) { secPts.pop(); if (secPreview) { map.removeLayer(secPreview); secPreview = null; } setStatus('Point removed. Click the first point again.'); return; }
   if (boundaryMode && boundaryPts.length) { boundaryRedo.push(boundaryPts.pop()); redrawBoundary(); return; }
-  if (lineMode && linePts.length) { lineRedo.push(linePts.pop()); setStatus('Point removed.'); return; }
   const op = hist.pop(); if (op) { op.undo(); fut.push(op); }
 }
 
 function redo() {
   if (boundaryMode && boundaryRedo.length) { boundaryPts.push(boundaryRedo.pop()); redrawBoundary(); return; }
-  if (lineMode && lineRedo.length) { linePts.push(lineRedo.pop()); return; }
   const op = fut.pop(); if (op) { op.redo(); hist.push(op); }
 }
 
