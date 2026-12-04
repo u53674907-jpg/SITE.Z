@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SITE.Z - data sources, limits and help</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">SITE<span>.Z</span></a>
+  <nav><a href="index.html">Home</a><a class="btn" href="app.html">Open the tool</a></nav>
+</header>
+<main class="page">
+  <h1>Data sources, limits and help</h1>
+  <p>Everything SITE.Z shows comes from the sources below. Read the limits before you rely on any figure.</p>
+
+  <h2>Data sources</h2>
+  <div class="tablewrap"><table>
+    <tr><th>What</th><th>Source</th><th>Detail and limits</th></tr>
+    <tr><td>Elevation, slope, contours</td><td>Open-Meteo elevation service</td><td>A global grid of about 90 m. Small plots show coarse slope. Contours are generalised, not surveyed.</td></tr>
+    <tr><td>Wind, rain, temperature, sun</td><td>Open-Meteo historical weather</td><td>Computer-modelled history on a grid several kilometres wide. It is not a weather station at your site. The tool uses the last 90 days.</td></tr>
+    <tr><td>River flow</td><td>Open-Meteo flood service</td><td>A global river model of about 5 km. It is not a flood-zone map. It can miss small streams, surface water and coastal flooding.</td></tr>
+    <tr><td>Future climate</td><td>Open-Meteo climate service</td><td>One climate model. It shows a trend, not a forecast for your site.</td></tr>
+    <tr><td>Buildings, roads, paths, vegetation, water</td><td>OpenStreetMap, through public Overpass servers</td><td>Mapped by volunteers, so coverage varies. Many buildings have no height, and SITE.Z estimates those and marks them. You can correct heights yourself.</td></tr>
+    <tr><td>Address search</td><td>OpenStreetMap Nominatim</td><td>Light use only. It may not find every address.</td></tr>
+    <tr><td>Base maps</td><td>Esri map tiles; OpenTopoMap</td><td>Pictures only. They are not analysed.</td></tr>
+    <tr><td>Sun position</td><td>Calculated in your browser</td><td>A standard solar formula. Hour labels use local solar time, not clock time.</td></tr>
+    <tr><td>Geology, fire hazard, land value, construction cost, pedestrian movement</td><td>None yet</td><td><b>Illustrative only.</b> These are made up to show how the tool will look. Every such layer is labelled.</td></tr>
+  </table></div>
+
+  <h2>Limits you should know</h2>
+  <div class="warn"><p>SITE.Z is a screening tool. Do not use it as the basis for design, structural, foundation or cost decisions. Confirm anything that matters with a survey, official hazard maps, a geotechnical investigation and the responsible registered professional.</p></div>
+  <ul>
+    <li>The free data services can be busy or limit requests. If a section says it could not load, press Retry.</li>
+    <li>Several free services restrict commercial use. Their terms must be checked before any paid launch.</li>
+    <li>Building and tree heights in 3D are estimates unless marked as recorded or corrected.</li>
+    <li>There are no accounts or cloud saving yet. Height corrections are kept in your own browser, and you can download results as a JSON file.</li>
+    <li>It works best in a current Chrome or Edge on a computer.</li>
+  </ul>
+
+  <h2>Quick start</h2>
+  <ol>
+    <li>Search an address, or tap the map and press <b>Analyse this point</b>. To use a plot instead, choose the boundary tool, click its corners and press <b>Finish boundary</b>.</li>
+    <li>Read the sections in the right-hand panel. The charts and legends explain each figure.</li>
+    <li>Draw a section with the section tool: click two points. Use the tabs for the cross-section, topographic and geological views, and type a scale such as 500.</li>
+    <li>Press <b>3D</b> for buildings, trees and the sun path. Click a building, or use the building list, to set its height.</li>
+    <li>Open the layer stack for the exploded layers. Press <b>Download SVG</b> to export the plan, or use the button on a section sheet.</li>
+  </ol>
+
+  <h2>If something goes wrong</h2>
+  <ul>
+    <li><b>The map is blank or shows an error:</b> open the hosted link or the saved file, not a preview window. Check your connection.</li>
+    <li><b>Could not load:</b> press Retry, or wait a minute and try again.</li>
+    <li><b>No buildings in 3D:</b> the free building service may be busy. Close the 3D view, wait, and open it again.</li>
+    <li><b>Something looks wrong:</b> the line at the top of the right-hand panel shows any error message. Send it with a screenshot.</li>
+  </ul>
+</main>
+<footer>
+  <p>Map data &copy; OpenStreetMap contributors. Weather data from Open-Meteo. Map tiles &copy; Esri.</p>
+  <p><a href="app.html">Open the tool</a> &middot; <a href="index.html">Home</a></p>
+</footer>
+</body>
+</html>
