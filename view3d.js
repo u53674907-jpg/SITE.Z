@@ -130,6 +130,7 @@ async function open3D() {
       <span><i class="swatch" style="background:#2F855A;opacity:.6"></i>Vegetation / trees</span>
       <span><i class="swatch" style="background:#F2B705"></i>Sun path (ring = time of day, closer to centre = higher in sky)</span>
       <span><i class="swatch" style="background:#7EC8E3"></i>Wind (toward prevailing direction)</span>
+      <span>Data quality: buildings ${qualityBadge('buildings')} trees ${qualityBadge('trees')} sun path ${qualityBadge('sun')} wind ${qualityBadge('wind3d')}</span>
     </div>
   </div>`;
 

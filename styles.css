@@ -103,3 +103,13 @@ body.mode3d #map3d{position:fixed;top:40px;left:0;width:calc(100vw - 470px);heig
 .stk-legend i{width:14px;height:10px;border:1px solid rgba(0,0,0,.25);flex:none;display:inline-block}
 .sec-scale{font-size:.8rem;display:inline-flex;gap:4px;align-items:center;margin:4px 0}
 .sec-scale input{font:inherit;padding:2px 5px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+
+/* data quality badges */
+.qb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;font:600 .62rem/1.3 "Public Sans",sans-serif;letter-spacing:.02em;vertical-align:middle;border:1px solid;cursor:help}
+.q-measured{color:#0B6E6E;background:rgba(11,110,110,.1)}
+.q-modelled{color:#2B5FA8;background:rgba(43,95,168,.1)}
+.q-estimated{color:#8A5A00;background:rgba(242,183,5,.18)}
+.q-illustrative{color:#9A3B00;background:rgba(232,89,12,.12);border-style:dashed}
+.qsrc{margin-left:8px;font:400 .7rem "Public Sans",sans-serif;color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .q-measured{color:#7FD8D0}:root:not([data-theme="light"]) .q-modelled{color:#8DB8F2}:root:not([data-theme="light"]) .q-estimated{color:#F2C95B}:root:not([data-theme="light"]) .q-illustrative{color:#FF9F6B}}
+.rp-q{border-collapse:collapse;width:100%;font-size:.8rem}.rp-q th,.rp-q td{text-align:left;padding:4px 8px;border-bottom:1px solid #ddd}

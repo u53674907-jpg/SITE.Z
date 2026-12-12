@@ -115,8 +115,13 @@ function renderStack() {
   const ctx = id => (stackCtx ? ((id !== 'water' ? `<path d="${waterA.join('')}" fill="#2B6CB0" fill-opacity=".3" stroke="#2B6CB0" stroke-width=".8"/><path d="${waterL.join('')}" fill="none" stroke="#2B6CB0" stroke-width="2"/>` : '') + (id !== 'built' ? `<path d="${blds.join('')}" style="fill:var(--ink);fill-opacity:.18;stroke:var(--ink);stroke-opacity:.5" stroke-width=".5"/>` : '')) : '') + outline;
   const shown = STACK_PLANES.filter(([id]) => stackOn.has(id));
   stackExport = { shown, body, outline, R, W, ratio: stackRatio };
-  el('stkBody').innerHTML = shown.map(([id, name]) => `<div class="stk-plane"><div class="stk-label">${name}</div><div class="stk-legend">${legend[id]()}</div><svg class="stk-svg" viewBox="0 0 400 400"><rect width="400" height="400" style="fill:var(--stk-plane, var(--panel));stroke:var(--muted)" stroke-dasharray="3 3"/>${body[id]()}${ctx(id)}</svg></div>`).join('') +
+  el('stkBody').innerHTML = shown.map(([id, name]) => `<div class="stk-plane"><div class="stk-label">${name}</div><div class="stk-legend">${withBadge(id, legend[id]())}</div><svg class="stk-svg" viewBox="0 0 400 400"><rect width="400" height="400" style="fill:var(--stk-plane, var(--panel));stroke:var(--muted)" stroke-dasharray="3 3"/>${body[id]()}${ctx(id)}</svg></div>`).join('') +
     (stackLoading ? '<div class="stk-msg">Loading roads, buildings and green areas…</div>' : (stackEls && stackEls.length ? '' : '<div class="stk-msg">Roads, buildings and green areas could not be loaded just now. Close and reopen the stack to try again.</div>')) +
     `<div class="stk-msg">Each plane covers about ${Math.round(R * 2)} m across at 1 : ${stackRatio}. The orange outline is your site. Colours are grouped into five numbered classes where the data is numeric.</div>`;
 }
 
+
+function withBadge(id, html) {
+  const k = STACK_KEY[id];
+  return html && k ? html.replace('</b>', '</b> ' + qualityBadge(k)) : html;
+}

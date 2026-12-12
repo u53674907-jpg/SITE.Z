@@ -33,6 +33,7 @@ ${inner}
 <rect x="${pad}" y="${ty}" width="${w}" height="${tb - 6}" fill="none" stroke="#16324F" stroke-width="1.2"/>
 <text x="${pad + 10}" y="${ty + 22}" font-size="16" font-weight="700" fill="#16324F">${xe(info.title)}</text>
 <text x="${pad + 10}" y="${ty + 40}" font-size="11" fill="#555555">${xe(info.sub)}</text>
+<text x="${pad + 10}" y="${ty + 54}" font-size="9" fill="#555555">${xe(info.data || sectionDataNote(info.title))}</text>
 <text x="${pad + w - 10}" y="${ty + 22}" text-anchor="end" font-size="12" fill="#16324F">${xe(info.r1)}</text>
 <text x="${pad + w - 10}" y="${ty + 40}" text-anchor="end" font-size="10" fill="#555555">${xe(info.r2)}</text>
 </svg>`;
@@ -57,7 +58,7 @@ function sectionTabSVGs() {
 }
 
 function reportHTML(parts) {
-  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n'), when = new Date().toISOString().slice(0, 10);
+  const css = '@import url("' + new URL('styles.css', location.href).href + '");\n' + [...document.querySelectorAll('style')].map(x => x.textContent).join('\n'), when = new Date().toISOString().slice(0, 10);
   let body = `<div class="rp-head"><div class="rp-brand">SITE.Z</div><h1>Site brief</h1><div>${xe(siteLabel())}</div><div class="small">${when} · Screening-level data from free public sources. Not for construction or design decisions.</div></div>`;
   if (parts.includes('summary')) body += `<div class="rp-out">${$('#out').innerHTML}</div>`;
   if (parts.includes('section')) {
@@ -68,6 +69,7 @@ function reportHTML(parts) {
     const planes = [...document.querySelectorAll('#stkBody .stk-plane')];
     body += planes.length ? '<div class="pb"></div><h2>Layer maps</h2><p class="small">Scale 1 : ' + stackRatio + '. Layers marked illustrative are made up.</p><div class="rp-planes">' + planes.map(pl => pl.outerHTML).join('') + '</div>' : (parts.length === 1 ? '<p>Open the layer stack first.</p>' : '');
   }
+  body += dataSourcesHTML();
   body += '<p class="small rp-foot">Elevation comes from a roughly 90 m grid, flood values from a 5 km river model and climate from reanalysis data. Confirm anything that drives a design or cost decision with a survey, official hazard maps and the responsible engineer.</p>';
   return `<!doctype html><html data-theme="light"><head><meta charset="utf-8"><title>SITE.Z site brief ${xe(currentSite ? currentSite.lat + ', ' + currentSite.lng : '')}</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet"><style>${css}</style><style>${PRINT_CSS}</style></head><body>${body}</body></html>`;
 }
@@ -97,7 +99,7 @@ function niceLen(m) { const p = Math.pow(10, Math.floor(Math.log10(m))), f = m /
 function exportStackSVG() {
   const X = stackExport;
   if (!X) { setStatus('Open the layer stack first, then export.'); return; }
-  const W = X.W, pad = 30, head = 92, vbW = W + pad * 2, vbH = W + pad + head;
+  const W = X.W, pad = 30, head = 112, vbW = W + pad * 2, vbH = W + pad + head;
   const order = ['terrain', 'geology', 'fire', 'value', 'green', 'water', 'built', 'roads', 'paths', 'transit', 'ped'];
   const hidden = ['geology', 'fire', 'value', 'ped'];
   const names = Object.fromEntries(X.shown.map(([id, n]) => [id, n]));
@@ -120,7 +122,9 @@ ${layers}
 <g id="title-block" fill="#16324F" font-size="8"><text x="${pad}" y="${pad + W + 46}" font-weight="700" font-size="11">SITE.Z site plan</text>
 <text x="${pad}" y="${pad + W + 58}">${c ? c.lat.toFixed(5) + ', ' + c.lng.toFixed(5) : ''}  |  1 : ${X.ratio} at true size  |  ${new Date().toISOString().slice(0, 10)}</text>
 <text x="${pad}" y="${pad + W + 69}" font-size="6.5">Map data &#169; OpenStreetMap contributors (ODbL). Screening-level only, not for construction.</text>
-<text x="${pad}" y="${pad + W + 78}" font-size="6.5">Illustrative layers (geology, fire, land value, pedestrians) are made up and hidden by default.</text></g>
+<text x="${pad}" y="${pad + W + 78}" font-size="6.5">Illustrative layers (geology, fire, land value, pedestrians) are made up and hidden by default.</text>
+<text x="${pad}" y="${pad + W + 88}" font-size="6.5">Data quality - ${qualitySummary(X.shown).slice(0, 105)}</text>
+<text x="${pad}" y="${pad + W + 97}" font-size="6.5">${qualitySummary(X.shown).slice(105, 215)}</text></g>
 </svg>`;
   downloadText(`sitez-plan-1to${X.ratio}.svg`, svg);
   setStatus('Plan exported as SVG. Each layer is a named group you can toggle in Inkscape, Illustrator or a CAD viewer.');

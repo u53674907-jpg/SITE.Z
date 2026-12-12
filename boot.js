@@ -17,7 +17,7 @@ const OV_URLS = ['https://overpass-api.de/api/interpreter', 'https://overpass.ku
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const row = (label, value, note, cls) =>
   `<div class="row"><dt>${esc(label)}</dt><dd class="${cls || ''}">${value}</dd>${note ? `<div class="note">${note}</div>` : ''}</div>`;
-const section = (title, rows) => `<h2>${esc(title)}</h2><dl>${rows}</dl>`;
+const section = (title, rows) => `<h2>${esc(title)}${qualityBadge(SECTION_LAYER[title], true)}</h2><dl>${rows}</dl>`;
 const failed = what => `<div class="err">Could not load ${esc(what)}. Check your internet connection and try again.</div>`;
 const failedRetry = (what, key, err) =>
   `<div class="err" id="err-${key}">Could not load ${esc(what)}: ${esc(reasonFor(err))}.
