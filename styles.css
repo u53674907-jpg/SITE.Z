@@ -113,3 +113,12 @@ body.mode3d #map3d{position:fixed;top:40px;left:0;width:calc(100vw - 470px);heig
 .qsrc{margin-left:8px;font:400 .7rem "Public Sans",sans-serif;color:var(--muted)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .q-measured{color:#7FD8D0}:root:not([data-theme="light"]) .q-modelled{color:#8DB8F2}:root:not([data-theme="light"]) .q-estimated{color:#F2C95B}:root:not([data-theme="light"]) .q-illustrative{color:#FF9F6B}}
 .rp-q{border-collapse:collapse;width:100%;font-size:.8rem}.rp-q th,.rp-q td{text-align:left;padding:4px 8px;border-bottom:1px solid #ddd}
+
+/* toolbar now holds the actions; the layers box is a pop-over */
+#actions{display:none!important}
+.layerbox{display:none;top:48px}
+.layerbox.open{display:flex}
+
+/* measure tool */
+.measure-seg{background:var(--panel);color:var(--ink);border:1px solid var(--line);font:600 11px "Public Sans",sans-serif;padding:1px 5px}
+.measure-seg:before{display:none}
