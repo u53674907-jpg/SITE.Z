@@ -23,7 +23,7 @@ The availability and accuracy of individual features depend on their underlying 
 
 ## Project structure
 
-- `index.html` — public landing page (rename the existing `index (5).html` to this name).
+- `index.html` — public landing page 
 - `app.html` — main SITE.Z application.
 - `help.html` — user guidance, data sources and limitations.
 - `legal.html` — prototype privacy, terms and contact information.
@@ -41,12 +41,6 @@ The project is a static web application. For local testing:
 4. Open `index.html` for the landing page or `app.html` for the application.
 
 For a simple local server, if Python is installed, run this command from the project folder:
-
-```bash
-python -m http.server 8000
-```
-
-Then visit `http://localhost:8000` in your browser.
 
 ## Data sources and limitations
 
