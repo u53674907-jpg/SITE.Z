@@ -200,3 +200,82 @@ function drawMeasure() {
   else msg = 'Distance ' + fmtLen(total) + (pts.length > 1 ? '. Last segment bearing ' + bearingDeg(pts[pts.length - 2], pts[pts.length - 1]).toFixed(0) + '°' : '') + (pts.length >= 3 ? '. Click the first point to close and get the area.' : '.');
   setStatus(msg);
 }
+
+/* ---- Slope map: shading by slope class from the elevation grid ---- */
+const SLOPE_CLASSES = [
+  { max: 2, name: 'Flat, under 2%', colour: '#4FA8D8' },
+  { max: 5, name: 'Gentle, 2 to 5%', colour: '#4CAF7A' },
+  { max: 10, name: 'Moderate, 5 to 10%', colour: '#E6C229' },
+  { max: 15, name: 'Steep, 10 to 15%', colour: '#E8590C' },
+  { max: Infinity, name: 'Very steep, over 15%', colour: '#B02A2A' }
+];
+function slopeClassIndex(pct) { return SLOPE_CLASSES.findIndex(c => pct < c.max); }
+function upsampleGrid(z, N, M) {
+  const G = [];
+  for (let i = 0; i < M; i++) {
+    G.push([]);
+    const fi = i * (N - 1) / (M - 1), i0 = Math.min(N - 2, Math.floor(fi)), ti = fi - i0;
+    for (let j = 0; j < M; j++) {
+      const fj = j * (N - 1) / (M - 1), j0 = Math.min(N - 2, Math.floor(fj)), tj = fj - j0;
+      const a = z[i0 * N + j0], b = z[i0 * N + j0 + 1], c = z[(i0 + 1) * N + j0], d = z[(i0 + 1) * N + j0 + 1];
+      G[i].push(a * (1 - ti) * (1 - tj) + b * (1 - ti) * tj + c * ti * (1 - tj) + d * ti * tj);
+    }
+  }
+  return G;
+}
+function smoothGrid(G, passes) {
+  for (let p = 0; p < passes; p++) {
+    const H = G.map(r => r.slice());
+    for (let i = 1; i < G.length - 1; i++) for (let j = 1; j < G.length - 1; j++) H[i][j] = (G[i - 1][j] + G[i + 1][j] + G[i][j - 1] + G[i][j + 1] + 4 * G[i][j]) / 8;
+    G = H;
+  }
+  return G;
+}
+function slopeGrid(G, dx, dy) {
+  const M = G.length;
+  return G.map((row, i) => row.map((_, j) => {
+    const iN = Math.max(0, i - 1), iS = Math.min(M - 1, i + 1), jW = Math.max(0, j - 1), jE = Math.min(M - 1, j + 1);
+    return Math.hypot((G[i][jE] - G[i][jW]) / ((jE - jW) * dx), (G[iS][j] - G[iN][j]) / ((iS - iN) * dy)) * 100;
+  }));
+}
+function slopeShares(S) {
+  const c = SLOPE_CLASSES.map(() => 0), n = S.length * S[0].length;
+  S.forEach(r => r.forEach(v => c[slopeClassIndex(v)]++));
+  return c.map(x => x / n * 100);
+}
+function showSlopeLegend(shares) {
+  let lg = document.getElementById('slopeLegend');
+  if (!lg) { lg = document.createElement('div'); lg.id = 'slopeLegend'; document.body.appendChild(lg); }
+  lg.innerHTML = '<b>Slope</b> ' + qualityBadge('terrain') + SLOPE_CLASSES.map((c, i) => `<div><i style="background:${c.colour}"></i>${c.name}<span>${shares[i].toFixed(0)}%</span></div>`).join('') + '<small>Share of the mapped area. Indicative, from about 90 m elevation data.</small>';
+  lg.style.display = 'block';
+}
+function hideSlopeLegend() { const lg = document.getElementById('slopeLegend'); if (lg) lg.style.display = 'none'; }
+async function toggleSlopeMap() {
+  if (slopeGroup && overlay.hasLayer(slopeGroup)) { overlay.removeLayer(slopeGroup); hideSlopeLegend(); return; }
+  const c = currentSite;
+  if (!c) { setStatus('Pick a site first.'); return; }
+  let s, n, w, e;
+  if (c.boundary) {
+    const b = c.boundary.bounds, pl = (b.north - b.south) * .4 + .0003, pg = (b.east - b.west) * .4 + .0003;
+    s = b.south - pl; n = b.north + pl; w = b.west - pg; e = b.east + pg;
+  } else {
+    const dl = 500 / 111320, dg = 500 / (111320 * Math.cos(c.lat * Math.PI / 180));
+    s = c.lat - dl; n = c.lat + dl; w = c.lng - dg; e = c.lng + dg;
+  }
+  const N = 10, M = 30, lats = [], lngs = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { lats.push((n - (n - s) * i / (N - 1)).toFixed(6)); lngs.push((w + (e - w) * j / (N - 1)).toFixed(6)); }
+  setStatus('Building the slope map…');
+  try {
+    const z = (await getJSON(`https://api.open-meteo.com/v1/elevation?latitude=${lats.join(',')}&longitude=${lngs.join(',')}`)).elevation;
+    const G = smoothGrid(upsampleGrid(z, N, M), 2);
+    const dy = (n - s) * 111320 / (M - 1), dx = (e - w) * 111320 * Math.cos((n + s) / 2 * Math.PI / 180) / (M - 1);
+    const S = slopeGrid(G, dx, dy), grp = L.layerGroup(), cl = (n - s) / (M - 1), cg = (e - w) / (M - 1);
+    for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) {
+      const lat = n - i * cl, lng = w + j * cg;
+      L.rectangle([[lat - cl / 2, lng - cg / 2], [lat + cl / 2, lng + cg / 2]], { weight: 0, fillColor: SLOPE_CLASSES[slopeClassIndex(S[i][j])].colour, fillOpacity: .55, interactive: false }).addTo(grp);
+    }
+    slopeGroup = grp; overlay.addLayer(grp); map.fitBounds([[s, w], [n, e]]);
+    showSlopeLegend(slopeShares(S));
+    setStatus('Slope map built from about 90 m elevation data. Treat it as indicative, not a survey.');
+  } catch (err) { setStatus('Could not build the slope map: ' + reasonFor(err) + '.'); }
+}

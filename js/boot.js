@@ -448,3 +448,16 @@ el('contourStep').onchange = e => {
 let measureMode = false, measureClosed = false, measurePts = [];
 const measureLayer = L.layerGroup().addTo(map);
 el('tMeasure').onclick = () => { const was = measureMode; cancelModes(); if (!was) startMeasure(); setActive(); };
+
+/* ===== Slope map wiring ===== */
+let slopeGroup = null;
+el('tSlope').onclick = toggleSlopeMap;
+map.on('layerremove', e => { if (e.layer === slopeGroup) hideSlopeLegend(); });
+
+/* ===== Project save and open wiring ===== */
+const openInput = document.createElement('input');
+openInput.type = 'file'; openInput.accept = '.json,application/json'; openInput.hidden = true; openInput.id = 'openFile';
+document.body.appendChild(openInput);
+openInput.onchange = () => { const f = openInput.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => openProjectText(String(r.result)); r.readAsText(f); openInput.value = ''; };
+el('tSave').onclick = saveProject;
+el('tOpen').onclick = () => openInput.click();
