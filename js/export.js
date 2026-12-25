@@ -140,3 +140,70 @@ function exportSectionSVG() {
   downloadText(`sitez-section-${(tab && tab.tab) || 'cross'}.svg`, '<?xml version="1.0" encoding="UTF-8"?>\n' + t);
   setStatus('Section exported as SVG.');
 }
+
+/* ---- Project save and open ---- */
+function projectData() {
+  const c = currentSite;
+  if (!c) return null;
+  const ctr = map.getCenter();
+  const sec = lineLayer && map.hasLayer(lineLayer) ? lineLayer.getLatLngs().map(p => ({ lat: p.lat, lng: p.lng })) : null;
+  return {
+    app: 'SITE.Z', version: 1, savedAt: new Date().toISOString(),
+    site: { lat: c.lat, lng: c.lng },
+    boundary: c.boundary ? c.boundary.points.map(p => ({ lat: p.lat, lng: p.lng })) : null,
+    section: sec && sec.length === 2 ? sec : null,
+    heightCorrections: bhLoad(),
+    settings: { stackRatio, stackOn: [...stackOn], contourInterval, shadeRamp },
+    view: { lat: ctr.lat, lng: ctr.lng, zoom: map.getZoom() },
+    note: 'SITE.Z project file. Layers marked illustrative are made up.'
+  };
+}
+function saveProject() {
+  const d = projectData();
+  if (!d) { setStatus('Analyse a site first, then save the project.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }));
+  a.download = 'sitez-project-' + d.site.lat.toFixed(4) + '_' + d.site.lng.toFixed(4) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  setStatus('Project saved. Open it later with the folder icon.');
+}
+function validateProject(d) {
+  const num = v => typeof v === 'number' && isFinite(v);
+  const pt = p => p && num(p.lat) && num(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180;
+  if (!d || d.app !== 'SITE.Z') return 'this is not a SITE.Z project file';
+  if (d.version !== 1) return 'this project file is from a different version';
+  if (!d.site || !pt(d.site)) return 'the site location is missing or invalid';
+  if (d.boundary !== null && d.boundary !== undefined && !(Array.isArray(d.boundary) && d.boundary.length >= 3 && d.boundary.every(pt))) return 'the site boundary is invalid';
+  if (d.section !== null && d.section !== undefined && !(Array.isArray(d.section) && d.section.length === 2 && d.section.every(pt))) return 'the section line is invalid';
+  const h = d.heightCorrections || {};
+  if (typeof h !== 'object' || Object.values(h).some(v => !(num(v) && v > 0 && v <= 500))) return 'a building height correction is invalid';
+  return null;
+}
+function applyProject(d) {
+  const st = d.settings || {};
+  if (num2(st.stackRatio) && st.stackRatio >= 500 && st.stackRatio <= 15000) stackRatio = st.stackRatio;
+  if (Array.isArray(st.stackOn)) { stackOn.clear(); st.stackOn.filter(id => STACK_PLANES.some(p => p[0] === id)).forEach(id => stackOn.add(id)); }
+  if ([1, 2, 5, 10].includes(st.contourInterval)) { contourInterval = st.contourInterval; const s = document.getElementById('contourStep'); if (s) s.value = String(st.contourInterval); }
+  if (st.shadeRamp && RAMPS[st.shadeRamp]) { shadeRamp = st.shadeRamp; const r = document.getElementById('rampSel'); if (r) r.value = st.shadeRamp; }
+  bhSave(d.heightCorrections || {});
+  if (lineLayer) { map.removeLayer(lineLayer); lineLayer = null; }
+  if (boundaryPoly) { map.removeLayer(boundaryPoly); boundaryPoly = null; }
+  if (d.view && num2(d.view.lat) && num2(d.view.lng) && num2(d.view.zoom)) map.setView([d.view.lat, d.view.lng], d.view.zoom);
+  if (d.boundary) { boundaryPts = d.boundary.map(p => L.latLng(p.lat, p.lng)); finishBoundary(); }
+  else analyse(d.site.lat, d.site.lng);
+  if (d.section) {
+    const A = d.section[0], B = d.section[1];
+    lineLayer = L.polyline([A, B], { color: '#E8590C', weight: 3, dashArray: '6 4' }).addTo(map);
+    recordLine(); runSection(A, B);
+  }
+  setStatus('Project opened: ' + d.site.lat.toFixed(5) + ', ' + d.site.lng.toFixed(5) + '. Saved ' + String(d.savedAt || '').slice(0, 10) + '.');
+}
+function num2(v) { return typeof v === 'number' && isFinite(v); }
+function openProjectText(text) {
+  let d;
+  try { d = JSON.parse(text); } catch (e) { setStatus('Could not open that file: it is not valid JSON.'); return; }
+  const err = validateProject(d);
+  if (err) { setStatus('Could not open that file: ' + err + '.'); return; }
+  applyProject(d);
+}
